@@ -1,4 +1,6 @@
 const $=id=>document.getElementById(id);
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+let recognition=null, listening=false;
 const today=()=>new Date().toLocaleDateString('en-CA');
 let data=JSON.parse(localStorage.getItem('sibaqData')||'{}');
 let name=localStorage.getItem('sibaqName')||'';
@@ -33,7 +35,7 @@ async function syncPlayer(){
 }
 async function loadLeaderboard(){
  if(!supabaseClient)return;
- const {data:rows,error}=await supabaseClient.from('players').select('nickname,total_count').order('total_count',{ascending:false}).limit(50);
+ const {data:rows,error}=await supabaseClient.from('players').select('nickname,total_count').eq('is_hidden',false).order('total_count',{ascending:false}).limit(50);
  const board=$('leaderboard');board.innerHTML='';
  if(error){const li=document.createElement('li');li.textContent='تعذر تحميل الترتيب حاليا.';board.append(li);return}
  if(!rows||!rows.length){const li=document.createElement('li');li.textContent='كون أول مشارك في السباق!';board.append(li);return}
@@ -69,7 +71,52 @@ $('dhikrSelect').onchange=e=>{selected=e.target.value;render()};
 $('tap').onclick=()=>{data[key()]=val(key())+1;save();if(navigator.vibrate)navigator.vibrate(20)};
 $('minus').onclick=()=>{data[key()]=Math.max(0,val(key())-1);save()};
 $('reset').onclick=()=>{if(confirm('واش متأكد بغيتي تصفّر هاد الذكر ديال اليوم؟')){data[key()]=0;save()}};
+
 $('refresh').onclick=loadLeaderboard;
+function normalizeSpeech(s){
+ return (s||'').toLowerCase().replace(/[ًٌٍَُِّْـٰٓ]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[.,،؛!?؟]/g,' ').replace(/\s+/g,' ').trim();
+}
+function speechMatches(text,choice){
+ const t=normalizeSpeech(text);
+ const aliases={
+  'استغفر الله':['استغفر الله','استغفرالله'],
+  'سبحان الله':['سبحان الله','سبحانالله'],
+  'الحمد لله':['الحمد لله','الحمدلله'],
+  'الله أكبر':['الله اكبر'],
+  'لا حول ولا قوة إلا بالله':['لا حول ولا قوة الا بالله','لاحول ولا قوة الا بالله','لا حول ولا قوه الا بالله'],
+  'لا إله إلا الله':['لا اله الا الله','لا اله الاالله']
+ };
+ return (aliases[choice]||[choice]).some(x=>t===normalizeSpeech(x)||t.includes(normalizeSpeech(x)));
+}
+function stopVoice(){
+ if(recognition){try{recognition.stop()}catch(e){}}
+ listening=false;
+ $('voiceBtn').textContent='🎙️ ابدأ التسبيح بالصوت';
+ $('voiceStatus').textContent='الميكروفون متوقف.';
+}
+$('voiceBtn').onclick=()=>{
+ if(!SpeechRecognition){$('voiceStatus').textContent='هاد المتصفح ما كيدعمش التعرف على الصوت. جرّب Google Chrome.';return}
+ if(listening){stopVoice();return}
+ recognition=new SpeechRecognition();
+ recognition.lang='ar-MA';recognition.continuous=true;recognition.interimResults=false;
+ recognition.onstart=()=>{listening=true;$('voiceBtn').textContent='⏹️ وقف الميكروفون';$('voiceStatus').textContent='كنسمع دابا… قول: '+selected};
+ recognition.onresult=e=>{
+  for(let i=e.resultIndex;i<e.results.length;i++){
+   if(e.results[i].isFinal){
+    const spoken=e.results[i][0].transcript;
+    if(speechMatches(spoken,selected)){
+     data[key()]=val(key())+1;save();
+     $('voiceStatus').textContent='تسجلات مرة: '+spoken;
+     if(navigator.vibrate)navigator.vibrate(20);
+    }else $('voiceStatus').textContent='ما تطابقش الكلام مع الذكر المختار: '+spoken;
+   }
+  }
+ };
+ recognition.onerror=e=>{$('voiceStatus').textContent='وقع مشكل فالميكروفون: '+e.error;stopVoice()};
+ recognition.onend=()=>{if(listening){try{recognition.start()}catch(e){stopVoice()}}};
+ try{recognition.start()}catch(e){$('voiceStatus').textContent='ما قدرناش نشغلو الميكروفون.'}
+};
+
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 let deferred;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('install').hidden=false});
 $('install').onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice;deferred=null;$('install').hidden=true}};
