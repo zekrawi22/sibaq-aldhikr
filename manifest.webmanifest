@@ -1,0 +1,11 @@
+{
+  "name": "سِباق الذكر",
+  "short_name": "سباق الذكر",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f3f6f1",
+  "theme_color": "#12352c",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
