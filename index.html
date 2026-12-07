@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102b25"><meta name="description" content="سباق الذكر - شارك في الذكر وتابع إنجازك اليومي">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css"><title>سِباق الذكر</title>
+</head>
+<body>
+<header class="top"><div class="brand"><span class="mark">ذ</span><div><h1>سِباق الذكر</h1><p>وَاذْكُرُوا اللَّهَ كَثِيرًا</p></div></div><button id="install" class="ghost" hidden>تثبيت التطبيق</button></header>
+<main>
+<section class="welcome card"><span class="eyebrow">مسابقة خير • بلا حدود</span><h2>خلّي لسانك عامر بالذكر 🌿</h2><p>اختار الذكر ديالك، سجّل التسبيحات، وشوف ترتيبك مع المشاركين.</p>
+<div class="profile"><input id="nickname" maxlength="20" placeholder="كتب الاسم أو اللقب ديالك"><button id="saveName">حفظ الاسم</button></div><small id="profileMsg">الاسم اللي تختار غادي يبان فلوحة الترتيب.</small></section>
+<section class="card counter"><div class="section-head"><div><span class="eyebrow">الذكر الحالي</span><h2 id="dhikrName">أستغفر الله</h2></div><select id="dhikrSelect" aria-label="اختار الذكر"><option value="استغفر الله">أستغفر الله</option><option value="سبحان الله">سبحان الله</option><option value="الحمد لله">الحمد لله</option><option value="الله أكبر">الله أكبر</option><option value="لا حول ولا قوة إلا بالله">لا حول ولا قوة إلا بالله</option><option value="لا إله إلا الله">لا إله إلا الله</option></select></div>
+<div class="count" id="count">0</div><div class="muted">عدد مرات الذكر ديالك اليوم</div>
+<button id="tap" class="tap">سَبِّحْ <span>＋</span></button><div class="actions"><button id="minus" class="ghost">− تراجع</button><button id="reset" class="ghost">تصفير اليوم</button></div>
+<div class="total">المجموع الكلي: <strong id="total">0</strong></div></section>
+<section class="card"><div class="section-head"><div><span class="eyebrow">روح المنافسة</span><h2>🏆 لوحة الترتيب</h2></div><button id="refresh" class="ghost">تحديث</button></div><p class="muted">الترتيب المحلي كيبان غير فهاد الجهاز. باش يبان عند الجميع خاص تفعيل قاعدة بيانات مشتركة.</p><ol id="leaderboard" class="leaderboard"><li>سجّل اسمك وابدأ الذكر.</li></ol></section>
+<section class="verse"><p>﴿ فَاذْكُرُونِي أَذْكُرْكُمْ ﴾</p><small>سورة البقرة - 152</small></section>
+</main><footer>سِباق الذكر • تطبيق مجاني لذكر الله</footer>
+<script src="app.js"></script>
+</body></html>
